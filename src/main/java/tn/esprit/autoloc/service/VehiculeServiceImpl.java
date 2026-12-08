@@ -16,6 +16,7 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -94,5 +95,11 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         }
         vehicule.getEquipements().add(equipement);
         return vehicule;
+    }
+
+    @Override
+    public List<Vehicule> findByTarifMin(double tarif) {
+        return vehiculeRepository
+                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
     }
 }

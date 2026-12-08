@@ -8,6 +8,7 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleResourcesFoundException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.io.AffichageConsole;
 import tn.esprit.autoloc.io.Rapport;
@@ -143,5 +144,18 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         // 3. Mettre à jour l'effectif avec la taille de la liste
         existing.setEffectif(nouveaux.size());
         return agenceRepository.save(existing);
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        List<Agence> agences = agenceRepository.findByNom(nom);
+        if (agences.isEmpty())  throw new ResourceNotFoundException(ENTITY_NAME, "nom", nom);
+        if (agences.size() > 1) throw new MultipleResourcesFoundException(ENTITY_NAME, "nom", nom, agences.size());
+        return agences.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String adresse) {
+        return agenceRepository.findByAdresseContainingIgnoreCase(adresse);
     }
 }

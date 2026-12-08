@@ -59,4 +59,9 @@ public class VehiculeController {
     public VehiculeDto affecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
         return vehiculeMapper.toDto(vehiculeService.affecterEquipement(idVehicule, idEquipement));
     }
+
+    @GetMapping("/tarif-min")
+    public List<VehiculeDto> findByTarifMin(@RequestParam double tarif) {
+        return vehiculeMapper.toDtoList(vehiculeService.findByTarifMin(tarif));
+    }
 }

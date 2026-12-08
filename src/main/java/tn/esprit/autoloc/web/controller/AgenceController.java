@@ -33,6 +33,16 @@ public class AgenceController {
         return agenceMapper.toDto(agenceService.findById(id));
     }
 
+    @GetMapping("/recherche/nom")
+    public AgenceDto findByNom(@RequestParam String nom) {
+        return agenceMapper.toDto(agenceService.findByNom(nom));
+    }
+
+    @GetMapping("/recherche/adresse")
+    public List<AgenceDto> findByAdresse(@RequestParam String adresse) {
+        return agenceMapper.toDtoList(agenceService.findByAdresse(adresse));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AgenceDto create(@Valid @RequestBody AgenceDto dto) {
