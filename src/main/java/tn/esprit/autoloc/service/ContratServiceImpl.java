@@ -6,6 +6,10 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.repository.IContratRepository;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implements IContratService {
@@ -40,5 +44,11 @@ public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implem
         if (entity == null) return false;
         if (entity.getDateSignature() == null) return false;
         return entity.getMontantTotal() != null;
+    }
+
+    @Override
+    public List<Contrat> findSigneesAnneeCourante() {
+        int annee = LocalDate.now(ZoneId.of("Africa/Tunis")).getYear();
+        return contratRepository.findBySignatureEntre(LocalDate.of(annee, 1, 1), LocalDate.of(annee + 1, 1, 1));
     }
 }

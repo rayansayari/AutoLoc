@@ -13,6 +13,7 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.io.AffichageConsole;
 import tn.esprit.autoloc.io.Rapport;
 import tn.esprit.autoloc.io.RapportFactory;
+import tn.esprit.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import java.util.List;
 
@@ -157,5 +158,10 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     @Override
     public List<Agence> findByAdresse(String adresse) {
         return agenceRepository.findByAdresseContainingIgnoreCase(adresse);
+    }
+
+    @Override
+    public List<AgenceNbVehicules> findAgencesAvecNbVehicules() {
+        return agenceRepository.findAgencesAvecNbVehicules();
     }
 }

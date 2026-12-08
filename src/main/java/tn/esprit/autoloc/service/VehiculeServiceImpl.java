@@ -15,6 +15,9 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +102,40 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
     @Override
     public List<Vehicule> findByTarifMin(double tarif) {
-        return vehiculeRepository
-                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+    }
+
+    @Override
+    public Vehicule findByImmatriculation(String immat) {
+        return vehiculeRepository.findByImmatriculationJpql(immat)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", "immatriculation", immat));
+    }
+
+    @Override
+    public List<Vehicule> findByEffectifAgenceMin(int effectif) {
+        return vehiculeRepository.findByEffectifAgenceMin(effectif);
+    }
+
+    @Override
+    public List<String> findMarques() {
+        return vehiculeRepository.findMarques();
+    }
+
+    @Override
+    public List<Vehicule> findTarifSuperieurMoyenne() {
+        return vehiculeRepository.findTarifSuperieurMoyenne();
+    }
+
+    @Override
+    public Vehicule creerVehiculeParDefaut() {
+        Vehicule v = new Vehicule();
+        v.setImmatriculation("DEF-" + LocalDateTime.now(ZoneId.of("Africa/Tunis"))
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")));
+        v.setMarque("Inconnue");
+        v.setModele("Inconnu");
+        v.setCategorie("CITADINE");
+        v.setStatut("DISPONIBLE");
+        v.setTarifJournalier(50.0);
+        return vehiculeRepository.save(v);
     }
 }

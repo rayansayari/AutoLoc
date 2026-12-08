@@ -28,10 +28,47 @@ public class VehiculeController {
         return vehiculeMapper.toDto(vehiculeService.findById(id));
     }
 
+    // Étape 7 : tarif minimum (keywords)
+    @GetMapping("/tarif-min")
+    public List<VehiculeDto> findByTarifMin(@RequestParam double tarif) {
+        return vehiculeMapper.toDtoList(vehiculeService.findByTarifMin(tarif));
+    }
+
+    // Étape 10 : par immatriculation (JPQL)
+    @GetMapping("/immatriculation/{immat}")
+    public VehiculeDto findByImmatriculation(@PathVariable String immat) {
+        return vehiculeMapper.toDto(vehiculeService.findByImmatriculation(immat));
+    }
+
+    // Étape 11 : effectif de l'agence >= min
+    @GetMapping("/agence-effectif")
+    public List<VehiculeDto> findByEffectifAgenceMin(@RequestParam int min) {
+        return vehiculeMapper.toDtoList(vehiculeService.findByEffectifAgenceMin(min));
+    }
+
+    // Étape 12 : liste des marques
+    @GetMapping("/marques")
+    public List<String> findMarques() {
+        return vehiculeService.findMarques();
+    }
+
+    // Étape 13 : tarif supérieur à la moyenne
+    @GetMapping("/tarif-superieur-moyenne")
+    public List<VehiculeDto> findTarifSuperieurMoyenne() {
+        return vehiculeMapper.toDtoList(vehiculeService.findTarifSuperieurMoyenne());
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public VehiculeDto create(@Valid @RequestBody VehiculeDto dto) {
         return vehiculeMapper.toDto(vehiculeService.create(vehiculeMapper.toEntity(dto)));
+    }
+
+    // Étape 16 : véhicule par défaut
+    @PostMapping("/defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDto creerVehiculeParDefaut() {
+        return vehiculeMapper.toDto(vehiculeService.creerVehiculeParDefaut());
     }
 
     @PutMapping("/{id}")
@@ -58,10 +95,5 @@ public class VehiculeController {
     @PutMapping("/{idVehicule}/equipements/{idEquipement}")
     public VehiculeDto affecterEquipement(@PathVariable Long idVehicule, @PathVariable Long idEquipement) {
         return vehiculeMapper.toDto(vehiculeService.affecterEquipement(idVehicule, idEquipement));
-    }
-
-    @GetMapping("/tarif-min")
-    public List<VehiculeDto> findByTarifMin(@RequestParam double tarif) {
-        return vehiculeMapper.toDtoList(vehiculeService.findByTarifMin(tarif));
     }
 }
