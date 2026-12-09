@@ -172,7 +172,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         return agenceRepository.findAgencesAvecNbVehicules();
     }
 
-    // Rapport périodique : compare l'effectif déclaré au nombre réel d'employés
+
     @Override
     @Scheduled(fixedRate = 15000)
     @ReportBehavior(type = ReportType.LOGGER)
