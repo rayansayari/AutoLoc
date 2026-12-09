@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
@@ -10,16 +11,16 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultipleResourcesFoundException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.io.AffichageConsole;
-import tn.esprit.autoloc.io.Rapport;
-import tn.esprit.autoloc.io.RapportFactory;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
+import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import java.util.List;
 
 @Service
 @Primary
-@AffichageConsole
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         implements IAgenceService, IAgenceSimulationService {
 
@@ -28,7 +29,6 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     private final IAgenceRepository agenceRepository;
     private final IVehiculeService vehiculeService;
     private final IEmployeService employeService;
-    private final Rapport rapport = RapportFactory.creer(AgenceServiceImpl.class);
 
     public AgenceServiceImpl(IAgenceRepository agenceRepository,
                              IVehiculeService vehiculeService,
@@ -121,12 +121,19 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
+    @ReportBehavior(type = ReportType.STRING)
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+        reporter.putHeader("Id : " + agence.getIdAgence() + ", Nom : " + agence.getNom()
+                + ", Tel : " + agence.getTelephone() + "\n");
+
         double total = 0;
         for (Vehicule vehicule : agence.getVehicules()) {
             total += vehiculeService.calculTarif(vehicule, nbJours, offre);
         }
-        return rapport.generer(agence, total);
+        reporter.putTarif("Total : " + total + "\n");
+
+        return reporter.getString();
     }
 
     @Override
@@ -163,5 +170,22 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     @Override
     public List<AgenceNbVehicules> findAgencesAvecNbVehicules() {
         return agenceRepository.findAgencesAvecNbVehicules();
+    }
+
+    // Rapport périodique : compare l'effectif déclaré au nombre réel d'employés
+    @Override
+    @Scheduled(fixedRate = 15000)
+    @ReportBehavior(type = ReportType.LOGGER)
+    public void checkEffectif() {
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+        reporter.putHeader("verifications de leffectiff en cours");
+
+        for (AgenceNbVehicules agence : agenceRepository.findAgencesAvecNbVehicules()) {
+            if (agence.nbEmployes() != agence.effectif()) {
+                reporter.putEffectif("Incohérence agence " + agence.idAgence() + " (" + agence.nom() + ") : "
+                        + "effectif déclaré = " + agence.effectif()
+                        + ", employés réels = " + agence.nbEmployes());
+            }
+        }
     }
 }

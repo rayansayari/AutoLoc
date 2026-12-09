@@ -15,9 +15,13 @@ public interface IAgenceRepository extends JpaRepository<Agence, Long> {
     List<Agence> findByAdresseContainingIgnoreCase(String partie);
 
     @Query("""
-            SELECT new tn.esprit.autoloc.repository.AgenceNbVehicules(a.idAgence, a.nom, COUNT(v))
-            FROM Agence a LEFT JOIN a.vehicules v
-            GROUP BY a.idAgence, a.nom
+            SELECT new tn.esprit.autoloc.repository.AgenceNbVehicules(
+                a.idAgence, a.nom, a.effectif,
+                COUNT(DISTINCT v.idVehicule), COUNT(DISTINCT e.idEmploye))
+            FROM Agence a
+            LEFT JOIN a.vehicules v
+            LEFT JOIN a.employes e
+            GROUP BY a.idAgence, a.nom, a.effectif
             """)
     List<AgenceNbVehicules> findAgencesAvecNbVehicules();
 }
